@@ -20,6 +20,12 @@ public interface CampaignDao {
     @Query("SELECT * FROM campaigns WHERE id = :id LIMIT 1")
     Campaign findById(long id);
 
+    @Query("SELECT * FROM campaigns WHERE active = 1 ORDER BY id LIMIT 1")
+    Campaign findFirstActive();
+
+    @Query("SELECT COUNT(*) FROM campaigns")
+    int countSync();
+
     @Query("UPDATE campaigns SET lastQueueYearWeek = :yearWeek WHERE id = :id AND "
             + "(lastQueueYearWeek IS NULL OR lastQueueYearWeek != :yearWeek)")
     int claimQueueForWeek(long id, String yearWeek);

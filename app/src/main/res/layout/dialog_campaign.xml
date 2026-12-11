@@ -30,6 +30,14 @@
             android:minLines="3"
             android:maxLength="2000" />
     </com.google.android.material.textfield.TextInputLayout>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/campaign_template_input"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_gravity="end"
+        android:text="@string/use_template" />
     <Spinner
         android:id="@+id/campaign_day_input"
         android:layout_width="match_parent"

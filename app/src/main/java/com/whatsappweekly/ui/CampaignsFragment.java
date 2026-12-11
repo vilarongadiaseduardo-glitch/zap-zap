@@ -116,7 +116,12 @@ public class CampaignsFragment extends Fragment {
                 if (claimed) {
                     showQueueStep(campaign, recipients, 0);
                 } else {
-                    Toast.makeText(requireContext(), R.string.queue_already_started, Toast.LENGTH_LONG).show();
+                    new AlertDialog.Builder(requireContext())
+                            .setMessage(R.string.queue_already_started)
+                            .setNegativeButton(R.string.cancel, null)
+                            .setPositiveButton(R.string.queue_start_again, (dialog, which) ->
+                                    showQueueStep(campaign, recipients, 0))
+                            .show();
                 }
             });
         });
@@ -159,19 +164,38 @@ public class CampaignsFragment extends Fragment {
         dialog.show();
     }
 
-    private void openCampaignMessage(Contact contact, String message) {
-        String digits = contact.phone.replaceAll("\\D", "");
+    public static void openWhatsAppChat(android.content.Context context, String phone, String message) {
+        String digits = phone == null ? "" : phone.replaceAll("\\D", "");
+        if (digits.isEmpty()) {
+            return;
+        }
+        // whatsapp://send abre o app diretamente (o formato https://wa.me pode cair no seletor)
         Uri uri = new Uri.Builder()
-                .scheme("https")
-                .authority("wa.me")
-                .appendPath(digits)
+                .scheme("whatsapp")
+                .authority("send")
+                .appendQueryParameter("phone", digits)
                 .appendQueryParameter("text", message)
                 .build();
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            context.startActivity(new Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (ActivityNotFoundException exception) {
-            Toast.makeText(requireContext(), R.string.whatsapp_unavailable, Toast.LENGTH_LONG).show();
+            // sem WhatsApp instalado: tenta o link web como alternativa
+            Uri web = new Uri.Builder()
+                    .scheme("https")
+                    .authority("wa.me")
+                    .appendPath(digits)
+                    .appendQueryParameter("text", message)
+                    .build();
+            try {
+                context.startActivity(new Intent(Intent.ACTION_VIEW, web).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (ActivityNotFoundException ignored) {
+                Toast.makeText(context, R.string.whatsapp_unavailable, Toast.LENGTH_LONG).show();
+            }
         }
+    }
+
+    private void openCampaignMessage(Contact contact, String message) {
+        openWhatsAppChat(requireContext(), contact.phone, message);
     }
 
     private void showCampaignDialog(@Nullable Campaign existing) {
@@ -183,6 +207,13 @@ public class CampaignsFragment extends Fragment {
         Spinner dayInput = form.findViewById(R.id.campaign_day_input);
         MaterialButton timeInput = form.findViewById(R.id.campaign_time_input);
         MaterialCheckBox activeInput = form.findViewById(R.id.campaign_active_input);
+        MaterialButton templateInput = form.findViewById(R.id.campaign_template_input);
+        templateInput.setOnClickListener(v -> {
+            if (messageInput.getText() == null || messageInput.getText().toString().trim().isEmpty()) {
+                messageInput.setText(R.string.campaign_template_example);
+            }
+            messageInput.setSelection(messageInput.getText() == null ? 0 : messageInput.getText().length());
+        });
         ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(),
                 android.R.layout.simple_spinner_item, DAYS);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);

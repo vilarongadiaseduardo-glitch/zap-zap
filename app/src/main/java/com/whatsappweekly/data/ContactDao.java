@@ -26,6 +26,9 @@ public interface ContactDao {
     @Query("SELECT COUNT(*) FROM contacts WHERE selected = 1 AND optedIn = 1 AND blocked = 0")
     int countEligibleSync();
 
+    @Query("SELECT COUNT(*) FROM contacts")
+    int countSync();
+
     @Insert
     long insert(Contact contact);
 

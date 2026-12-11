@@ -14,4 +14,7 @@ public interface HistoryDao {
 
     @Insert
     void insert(HistoryEntry entry);
+
+    @Query("DELETE FROM history")
+    void clear();
 }

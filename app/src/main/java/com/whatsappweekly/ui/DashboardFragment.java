@@ -114,7 +114,10 @@ public class DashboardFragment extends Fragment {
     }
 
     private void selectNavigation(int itemId) {
-        BottomNavigationView navigation = requireActivity().findViewById(R.id.bottom_navigation);
-        navigation.setSelectedItemId(itemId);
+        BottomNavigationView bottomNavigation = requireActivity().findViewById(R.id.bottom_navigation);
+        if (bottomNavigation == null) {
+            return;
+        }
+        bottomNavigation.setSelectedItemId(itemId);
     }
 }

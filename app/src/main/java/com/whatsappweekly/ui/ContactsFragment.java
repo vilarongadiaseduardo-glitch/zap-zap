@@ -1,8 +1,5 @@
 package com.whatsappweekly.ui;
 
-import android.content.ActivityNotFoundException;
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -181,17 +178,7 @@ public class ContactsFragment extends Fragment {
             Toast.makeText(requireContext(), R.string.whatsapp_requires_consent, Toast.LENGTH_LONG).show();
             return;
         }
-        String digits = contact.phone.replaceAll("\\D", "");
-        Uri uri = new Uri.Builder()
-                .scheme("https")
-                .authority("wa.me")
-                .appendPath(digits)
-                .appendQueryParameter("text", getString(R.string.whatsapp_greeting, contact.name))
-                .build();
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, uri));
-        } catch (ActivityNotFoundException exception) {
-            Toast.makeText(requireContext(), R.string.whatsapp_unavailable, Toast.LENGTH_LONG).show();
-        }
+        CampaignsFragment.openWhatsAppChat(requireContext(), contact.phone,
+                getString(R.string.whatsapp_greeting, contact.name));
     }
 }

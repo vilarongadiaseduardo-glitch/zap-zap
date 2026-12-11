@@ -55,6 +55,8 @@
     <string name="edit_campaign">Editar campanha</string>
     <string name="campaign_name_required">Informe um nome para a campanha.</string>
     <string name="campaign_message_required">Escreva a mensagem da campanha.</string>
+    <string name="use_template">Usar modelo de exemplo</string>
+    <string name="campaign_template_example">Olá {nome}, tudo bem? Passando para lembrar da nossa conversa desta semana.</string>
     <string name="delete_campaign_confirmation">Excluir a campanha %1$s?</string>
     <string name="history_disclaimer">Preparado não significa enviado. O envio manual não pode ser verificado pelo app.</string>
     <string name="history_message_format">Mensagem: %1$s</string>
@@ -73,5 +75,16 @@
     <string name="skipped_detail">O usuário pulou este destinatário; nenhuma confirmação de envio foi registrada.</string>
     <string name="status_user_confirmed">Enviado (confirmado pelo usuário)</string>
     <string name="status_skipped">Pulado pelo usuário</string>
-    <string name="queue_already_started">Esta campanha já teve uma fila iniciada nesta semana.</string>
+    <string name="queue_already_started">Esta campanha já teve uma fila iniciada nesta semana. Enviar de novo pode repetir mensagens para os mesmos contatos.</string>
+    <string name="queue_start_again">Enviar de novo mesmo assim</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_summary">%1$d contato(s), %2$d elegível(is) para campanhas, %3$d campanha(s).</string>
+    <string name="request_notification_permission">Permitir notificações</string>
+    <string name="trigger_notification_now">Testar notificação agora</string>
+    <string name="clear_history">Limpar histórico</string>
+    <string name="history_cleared">Histórico apagado.</string>
+    <string name="test_notification_sent">Notificação de teste enviada. Confira a barra de notificações.</string>
+    <string name="no_active_campaign">Crie e ative uma campanha antes de testar a notificação.</string>
+    <string name="settings_disclaimer">O app nunca envia mensagens sozinho: ele avisa na hora certa e abre o WhatsApp com a mensagem pronta para você confirmar o envio.</string>
 </resources>

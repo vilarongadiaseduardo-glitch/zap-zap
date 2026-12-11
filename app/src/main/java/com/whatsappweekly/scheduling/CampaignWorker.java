@@ -51,12 +51,11 @@ public class CampaignWorker extends Worker {
         database.historyDao().insert(new HistoryEntry(campaign.title, "", "", campaign.message,
                 status, detail, System.currentTimeMillis()));
 
-        showNotification(campaign, eligibleCount);
+        showNotification(getApplicationContext(), campaign, eligibleCount);
         return Result.success();
     }
 
-    private void showNotification(Campaign campaign, int eligibleCount) {
-        Context context = getApplicationContext();
+    public static void showNotification(Context context, Campaign campaign, int eligibleCount) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (manager == null) {
             return;

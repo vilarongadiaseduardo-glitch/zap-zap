@@ -49,6 +49,12 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    public boolean hasNotificationPermission() {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
     private void showScreen(int itemId) {
         Fragment fragment;
         if (itemId == R.id.nav_contacts) {
@@ -57,6 +63,8 @@ public class MainActivity extends AppCompatActivity {
             fragment = new CampaignsFragment();
         } else if (itemId == R.id.nav_history) {
             fragment = new HistoryFragment();
+        } else if (itemId == R.id.nav_settings) {
+            fragment = new SettingsFragment();
         } else {
             fragment = new DashboardFragment();
         }
