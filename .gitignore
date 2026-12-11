@@ -6,3 +6,17 @@ build/
 app/build/
 *.jks
 *.keystore
+
+# Ferramentas / sistema
+.DS_Store
+Thumbs.db
+*.log
+captures/
+powershell/
+.cxx/
+.externalNativeBuild/
+
+# Segredos / anotações locais (não versionar)
+*.env
+.env*
+SESSAO_NOTAS.txt

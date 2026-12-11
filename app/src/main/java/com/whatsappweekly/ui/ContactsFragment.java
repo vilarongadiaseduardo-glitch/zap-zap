@@ -22,6 +22,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.whatsappweekly.R;
 import com.whatsappweekly.data.Contact;
 
@@ -74,7 +75,8 @@ public class ContactsFragment extends Fragment {
         int shown = 0;
         for (Contact contact : allContacts) {
             if (!contact.name.toLowerCase(Locale.ROOT).contains(searchText)
-                    && !contact.phone.toLowerCase(Locale.ROOT).contains(searchText)) {
+                    && !contact.phone.toLowerCase(Locale.ROOT).contains(searchText)
+                    && !digitsOf(contact.phone).contains(digitsOf(searchText))) {
                 continue;
             }
             shown++;
@@ -109,6 +111,8 @@ public class ContactsFragment extends Fragment {
         View form = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_contact, null, false);
         TextInputEditText nameInput = form.findViewById(R.id.contact_name_input);
         TextInputEditText phoneInput = form.findViewById(R.id.contact_phone_input);
+        TextInputLayout nameLayout = form.findViewById(R.id.contact_name_layout);
+        TextInputLayout phoneLayout = form.findViewById(R.id.contact_phone_layout);
         MaterialCheckBox optedIn = form.findViewById(R.id.contact_opt_in);
         MaterialCheckBox selected = form.findViewById(R.id.contact_selected);
         MaterialCheckBox blocked = form.findViewById(R.id.contact_blocked);
@@ -133,13 +137,15 @@ public class ContactsFragment extends Fragment {
                     String phone = valueOf(phoneInput).trim();
                     String digits = phone.replaceAll("\\D", "");
                     if (name.isEmpty()) {
-                        nameInput.setError(getString(R.string.name_required));
+                        nameLayout.setError(getString(R.string.name_required));
                         return;
                     }
+                    nameLayout.setError(null);
                     if (digits.length() < 8 || digits.length() > 15) {
-                        phoneInput.setError(getString(R.string.invalid_phone));
+                        phoneLayout.setError(getString(R.string.invalid_phone));
                         return;
                     }
+                    phoneLayout.setError(null);
                     Contact contact = existing == null
                             ? new Contact(name, phone, optedIn.isChecked(), blocked.isChecked(), selected.isChecked())
                             : existing;
@@ -156,6 +162,10 @@ public class ContactsFragment extends Fragment {
 
     private String valueOf(TextInputEditText input) {
         return input.getText() == null ? "" : input.getText().toString();
+    }
+
+    private static String digitsOf(String text) {
+        return text == null ? "" : text.replaceAll("\\D", "");
     }
 
     private void confirmDelete(Contact contact) {

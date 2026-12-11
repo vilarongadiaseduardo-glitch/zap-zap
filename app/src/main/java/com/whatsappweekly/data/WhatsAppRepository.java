@@ -1,6 +1,8 @@
 package com.whatsappweekly.data;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.lifecycle.LiveData;
 
@@ -21,6 +23,7 @@ public class WhatsAppRepository {
     private final LiveData<Integer> contactCount;
     private final LiveData<Integer> selectedCount;
     private final LiveData<Integer> eligibleCount;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final LiveData<List<Campaign>> campaigns;
     private final LiveData<Integer> activeCampaignCount;
     private final LiveData<List<HistoryEntry>> history;
@@ -105,7 +108,9 @@ public class WhatsAppRepository {
     }
 
     public void claimQueueForWeek(long campaignId, String yearWeek, Consumer<Boolean> callback) {
-        databaseExecutor.execute(() -> callback.accept(
-                campaignDao.claimQueueForWeek(campaignId, yearWeek) == 1));
+        databaseExecutor.execute(() -> {
+            boolean claimed = campaignDao.claimQueueForWeek(campaignId, yearWeek) == 1;
+            mainHandler.post(() -> callback.accept(claimed));
+        });
     }
 }

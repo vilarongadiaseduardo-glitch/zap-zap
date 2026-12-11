@@ -23,6 +23,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.whatsappweekly.R;
 import com.whatsappweekly.data.Campaign;
 import com.whatsappweekly.data.CampaignFormatting;
@@ -105,11 +106,11 @@ public class CampaignsFragment extends Fragment {
         String yearWeek = today.get(weekFields.weekBasedYear()) + "-"
                 + today.get(weekFields.weekOfWeekBasedYear());
         viewModel.claimQueueForWeek(campaign.id, yearWeek, claimed -> {
-            if (!isAdded()) {
+            if (!isAdded() || getActivity() == null) {
                 return;
             }
             requireActivity().runOnUiThread(() -> {
-                if (!isAdded()) {
+                if (!isAdded() || getActivity() == null) {
                     return;
                 }
                 if (claimed) {
@@ -177,6 +178,8 @@ public class CampaignsFragment extends Fragment {
         View form = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_campaign, null, false);
         TextInputEditText titleInput = form.findViewById(R.id.campaign_title_input);
         TextInputEditText messageInput = form.findViewById(R.id.campaign_message_input);
+        TextInputLayout titleLayout = form.findViewById(R.id.campaign_title_layout);
+        TextInputLayout messageLayout = form.findViewById(R.id.campaign_message_layout);
         Spinner dayInput = form.findViewById(R.id.campaign_day_input);
         MaterialButton timeInput = form.findViewById(R.id.campaign_time_input);
         MaterialCheckBox activeInput = form.findViewById(R.id.campaign_active_input);
@@ -196,6 +199,7 @@ public class CampaignsFragment extends Fragment {
             minute = existing.minute;
             activeInput.setChecked(existing.active);
         }
+        final Campaign original = existing;
         dayInput.setSelection(dayOfWeek - Calendar.SUNDAY);
         int[] selectedTime = {hour, minute};
         updateTimeLabel(timeInput, selectedTime[0], selectedTime[1]);
@@ -218,18 +222,23 @@ public class CampaignsFragment extends Fragment {
                     String title = valueOf(titleInput).trim();
                     String message = valueOf(messageInput).trim();
                     if (title.isEmpty()) {
-                        titleInput.setError(getString(R.string.campaign_name_required));
+                        titleLayout.setError(getString(R.string.campaign_name_required));
                         return;
                     }
+                    titleLayout.setError(null);
                     if (message.isEmpty()) {
-                        messageInput.setError(getString(R.string.campaign_message_required));
+                        messageLayout.setError(getString(R.string.campaign_message_required));
                         return;
                     }
+                    messageLayout.setError(null);
                     int selectedDay = Calendar.SUNDAY + dayInput.getSelectedItemPosition();
-                    Campaign campaign = existing == null
+                    Campaign campaign = original == null
                             ? new Campaign(title, message, selectedDay, selectedTime[0], selectedTime[1],
                             activeInput.isChecked())
-                            : existing;
+                            : new Campaign(original.title, original.message, original.dayOfWeek,
+                            original.hour, original.minute, original.active);
+                    campaign.id = original == null ? 0 : original.id;
+                    campaign.lastQueueYearWeek = original == null ? null : original.lastQueueYearWeek;
                     campaign.title = title;
                     campaign.message = message;
                     campaign.dayOfWeek = selectedDay;

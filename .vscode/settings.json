@@ -1,0 +1,12 @@
+{
+  "claudeCode.environmentVariables": [
+    { "name": "JAVA_HOME", "value": "C:\\Program Files\\Zulu\\zulu-17" },
+    { "name": "ANDROID_SDK_ROOT", "value": "C:\\Users\\vilar\\AppData\\Local\\Android\\Sdk" }
+  ],
+  "java.jdt.ls.java.home": "C:\\Program Files\\Zulu\\zulu-17",
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "files.exclude": {
+    "**/.gradle": true,
+    "**/build": true
+  }
+}
