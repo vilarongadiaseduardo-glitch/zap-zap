@@ -29,6 +29,7 @@ import com.whatsappweekly.data.Campaign;
 import com.whatsappweekly.data.CampaignFormatting;
 import com.whatsappweekly.data.Contact;
 import com.whatsappweekly.data.HistoryEntry;
+import com.whatsappweekly.data.WhatsAppLinks;
 
 import java.util.Calendar;
 import java.util.ArrayList;
@@ -37,6 +38,8 @@ import java.time.LocalDate;
 import java.time.temporal.WeekFields;
 
 public class CampaignsFragment extends Fragment {
+    public static final String ARG_CAMPAIGN_ID = "campaign_id";
+
     private static final String[] DAYS = {
             "Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira",
             "Quinta-feira", "Sexta-feira", "Sábado"
@@ -57,7 +60,29 @@ public class CampaignsFragment extends Fragment {
         viewModel.getCampaigns().observe(getViewLifecycleOwner(), this::renderCampaigns);
         viewModel.getContacts().observe(getViewLifecycleOwner(), value ->
                 contacts = value == null ? new ArrayList<>() : value);
+        autoStartQueue(view);
         return view;
+    }
+
+    /** Quando a tela vem da notificação, abre a fila daquela campanha assim que os dados carregarem. */
+    private void autoStartQueue(View view) {
+        Bundle args = getArguments();
+        if (args == null || !args.containsKey(ARG_CAMPAIGN_ID)) {
+            return;
+        }
+        long campaignId = args.getLong(ARG_CAMPAIGN_ID);
+        viewModel.getCampaigns().observe(getViewLifecycleOwner(), campaigns -> {
+            if (campaigns == null) {
+                return;
+            }
+            for (Campaign campaign : campaigns) {
+                if (campaign.id == campaignId) {
+                    viewModel.getCampaigns().removeObservers(getViewLifecycleOwner());
+                    view.post(() -> startQueue(campaign));
+                    return;
+                }
+            }
+        });
     }
 
     private void renderCampaigns(List<Campaign> campaigns) {
@@ -165,33 +190,7 @@ public class CampaignsFragment extends Fragment {
     }
 
     public static void openWhatsAppChat(android.content.Context context, String phone, String message) {
-        String digits = phone == null ? "" : phone.replaceAll("\\D", "");
-        if (digits.isEmpty()) {
-            return;
-        }
-        // whatsapp://send abre o app diretamente (o formato https://wa.me pode cair no seletor)
-        Uri uri = new Uri.Builder()
-                .scheme("whatsapp")
-                .authority("send")
-                .appendQueryParameter("phone", digits)
-                .appendQueryParameter("text", message)
-                .build();
-        try {
-            context.startActivity(new Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (ActivityNotFoundException exception) {
-            // sem WhatsApp instalado: tenta o link web como alternativa
-            Uri web = new Uri.Builder()
-                    .scheme("https")
-                    .authority("wa.me")
-                    .appendPath(digits)
-                    .appendQueryParameter("text", message)
-                    .build();
-            try {
-                context.startActivity(new Intent(Intent.ACTION_VIEW, web).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            } catch (ActivityNotFoundException ignored) {
-                Toast.makeText(context, R.string.whatsapp_unavailable, Toast.LENGTH_LONG).show();
-            }
-        }
+        WhatsAppLinks.openChat(context, phone, message);
     }
 
     private void openCampaignMessage(Contact contact, String message) {

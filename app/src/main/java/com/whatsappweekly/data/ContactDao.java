@@ -29,6 +29,10 @@ public interface ContactDao {
     @Query("SELECT COUNT(*) FROM contacts")
     int countSync();
 
+    @Query("SELECT * FROM contacts WHERE selected = 1 AND optedIn = 1 AND blocked = 0 "
+            + "ORDER BY name COLLATE NOCASE")
+    java.util.List<Contact> eligibleSync();
+
     @Insert
     long insert(Contact contact);
 

@@ -57,6 +57,12 @@
     <string name="campaign_message_required">Escreva a mensagem da campanha.</string>
     <string name="use_template">Usar modelo de exemplo</string>
     <string name="campaign_template_example">Olá {nome}, tudo bem? Passando para lembrar da nossa conversa desta semana.</string>
+    <string name="notification_body_format">%1$d destinatário(s). Toque em um nome para abrir a conversa com a mensagem pronta.</string>
+    <string name="notification_no_recipients">Nenhum destinatário elegível. Abra o app e selecione contatos autorizados.</string>
+    <string name="notification_open_queue">Ver todos no app</string>
+    <string name="notification_open_app">Abrir o app</string>
+    <string name="allow_background">Permitir lembretes em segundo plano</string>
+    <string name="background_allowed">Segundo plano já permitido ✓</string>
     <string name="delete_campaign_confirmation">Excluir a campanha %1$s?</string>
     <string name="history_disclaimer">Preparado não significa enviado. O envio manual não pode ser verificado pelo app.</string>
     <string name="history_message_format">Mensagem: %1$s</string>

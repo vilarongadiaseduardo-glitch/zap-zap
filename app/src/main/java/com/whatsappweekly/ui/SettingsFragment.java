@@ -43,6 +43,13 @@ public class SettingsFragment extends Fragment {
         MaterialButton trigger = view.findViewById(R.id.trigger_notification_button);
         trigger.setOnClickListener(v -> triggerCampaignNow(context));
 
+        MaterialButton battery = view.findViewById(R.id.battery_exemption_button);
+        refreshBatteryButton(battery, activity);
+        battery.setOnClickListener(v -> {
+            activity.requestBatteryExemption();
+            battery.postDelayed(() -> refreshBatteryButton(battery, activity), 1500);
+        });
+
         MaterialButton clear = view.findViewById(R.id.clear_history_button);
         clear.setOnClickListener(v -> executor.execute(() -> {
             AppDatabase database = AppDatabase.getInstance(context);
@@ -63,6 +70,12 @@ public class SettingsFragment extends Fragment {
                 info.setText(getString(R.string.settings_summary, contacts, eligible, campaigns));
             });
         });
+    }
+
+    private void refreshBatteryButton(MaterialButton button, MainActivity activity) {
+        boolean allowed = activity.isIgnoringBatteryOptimizations();
+        button.setText(allowed ? R.string.background_allowed : R.string.allow_background);
+        button.setEnabled(!allowed);
     }
 
     private void ui(android.app.Activity activity, Runnable runnable) {
@@ -90,7 +103,7 @@ public class SettingsFragment extends Fragment {
                     : "Não há destinatários selecionados, autorizados e desbloqueados.";
             database.historyDao().insert(new HistoryEntry(campaign.title, "", "", campaign.message,
                     status, detail, System.currentTimeMillis()));
-            CampaignWorker.showNotification(context, campaign, eligibleCount);
+            CampaignWorker.showNotification(context, campaign, database.contactDao().eligibleSync());
             ui(activity, () -> Toast.makeText(context, R.string.test_notification_sent,
                     Toast.LENGTH_LONG).show());
         });
